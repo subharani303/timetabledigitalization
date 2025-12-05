@@ -1,16 +1,49 @@
+import { useState, useEffect } from 'react';
 import { useAuth } from '../AuthContext';
 import Header from '../components/Header';
 import TimetableTable from '../components/TimetableTable';
+import StudentProfileSetup from '../components/StudentProfileSetup';
 import { mockTimetable, VENUES } from '../data/mockData';
 
 const StudentDashboard = () => {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
+  const [showProfileSetup, setShowProfileSetup] = useState(false);
+  const [studentTimetable, setStudentTimetable] = useState([]);
+  const [substitutions, setSubstitutions] = useState([]);
 
-  const studentTimetable = mockTimetable.filter(
-    entry => entry.year === user.year && entry.section === user.section
-  );
+  useEffect(() => {
+    // Check if student has set their year and section
+    if (user.role === 'student' && (!user.year || !user.section)) {
+      setShowProfileSetup(true);
+    } else {
+      loadTimetable();
+    }
+  }, [user]);
 
-  const substitutions = studentTimetable.filter(entry => entry.isSubstitution);
+  const loadTimetable = () => {
+    const timetable = mockTimetable.filter(
+      entry => entry.year === user.year && entry.section === user.section
+    );
+    setStudentTimetable(timetable);
+    setSubstitutions(timetable.filter(entry => entry.isSubstitution));
+  };
+
+  const handleProfileComplete = (updatedUser) => {
+    updateUser(updatedUser);
+    setShowProfileSetup(false);
+    loadTimetable();
+  };
+
+  if (showProfileSetup) {
+    return (
+      <>
+        <Header />
+        <div className="page-container">
+          <StudentProfileSetup onComplete={handleProfileComplete} />
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -20,7 +53,16 @@ const StudentDashboard = () => {
 
         <div className="dashboard-container">
           <div className="dashboard-section">
-            <h2>My Timetable</h2>
+            <div className="profile-header">
+              <h2>My Timetable</h2>
+              <button 
+                onClick={() => setShowProfileSetup(true)}
+                className="btn btn-outline"
+                style={{ marginLeft: '15px' }}
+              >
+                Edit Profile
+              </button>
+            </div>
             <p style={{ marginBottom: '20px' }}>
               Year: {user.year} | Section: {user.section}
             </p>
@@ -58,19 +100,6 @@ const StudentDashboard = () => {
               </div>
             </div>
           )}
-
-          <div className="dashboard-section">
-            <h2>Available Venues</h2>
-            <div className="venue-list">
-              {VENUES.map((venue) => (
-                <div key={venue.id} className="venue-item">
-                  <h4>{venue.name}</h4>
-                  <p>Type: {venue.type}</p>
-                  <p>Capacity: {venue.capacity}</p>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     </>

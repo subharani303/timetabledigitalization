@@ -1,7 +1,8 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Link } from 'react-router-dom';
 import { AuthProvider, useAuth } from './AuthContext';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
+import AdminLoginPage from './pages/AdminLoginPage';
 import StudentDashboard from './pages/StudentDashboard';
 import FacultyDashboard from './pages/FacultyDashboard';
 import AdminDashboard from './pages/AdminDashboard';
@@ -42,6 +43,7 @@ const AppRoutes = () => {
         }
       />
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
+      <Route path="/admin-login" element={user ? <Navigate to="/" replace /> : <AdminLoginPage />} />
       <Route path="/signup" element={user ? <Navigate to="/" replace /> : <SignupPage />} />
       <Route
         path="/student-dashboard"
@@ -55,6 +57,12 @@ const AppRoutes = () => {
         path="/faculty-dashboard"
         element={
           <ProtectedRoute requiredRole="faculty">
+            <div className="auth-links">
+              <div><Link to="/signup">Don't have an account? Sign up</Link></div>
+              <div style={{ marginTop: '10px' }}>
+                <Link to="/admin-login">Admin Login</Link>
+              </div>
+            </div>
             <FacultyDashboard />
           </ProtectedRoute>
         }

@@ -6,12 +6,17 @@ const SignupPage = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    role: 'student',
-    year: '',
-    section: '',
     password: '',
     confirmPassword: '',
   });
+  
+  // Determine role based on email domain
+  const getRoleFromEmail = (email) => {
+    if (!email) return 'student';
+    const emailLower = email.toLowerCase();
+    return emailLower.endsWith('@student.tce.edu') ? 'student' : 
+           emailLower.endsWith('@tce.edu') ? 'faculty' : 'student';
+  };
   const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
@@ -38,14 +43,8 @@ const SignupPage = () => {
       newErrors.email = 'Email must end with tce.edu';
     }
 
-    if (formData.role === 'student') {
-      if (!formData.year) {
-        newErrors.year = 'Year is required for students';
-      }
-      if (!formData.section.trim()) {
-        newErrors.section = 'Section is required for students';
-      }
-    }
+    const role = getRoleFromEmail(formData.email);
+    // Year and section will be collected after login for students
 
     if (!formData.password) {
       newErrors.password = 'Password is required';
@@ -71,24 +70,20 @@ const SignupPage = () => {
 
     const users = JSON.parse(localStorage.getItem('tms_users') || '[]');
 
+    const role = getRoleFromEmail(formData.email);
     const existingUser = users.find(
-      u => u.email.toLowerCase() === formData.email.toLowerCase() && u.role === formData.role
+      u => u.email.toLowerCase() === formData.email.toLowerCase()
     );
 
     if (existingUser) {
       setErrors({ email: 'User with this email and role already exists' });
       return;
     }
-
     const newUser = {
       id: Date.now(),
       name: formData.name,
       email: formData.email,
-      role: formData.role,
-      ...(formData.role === 'student' && {
-        year: parseInt(formData.year),
-        section: formData.section
-      }),
+      role: role,
       password: formData.password,
     };
 
@@ -130,53 +125,15 @@ const SignupPage = () => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="role">Role</label>
-            <select
-              id="role"
-              name="role"
-              value={formData.role}
-              onChange={handleChange}
-            >
-              <option value="student">Student</option>
-              <option value="faculty">Faculty</option>
-              <option value="admin">Admin</option>
-            </select>
+            <label>Role</label>
+            <div className="role-display">
+              {getRoleFromEmail(formData.email) === 'student' ? 'Student' : 'Faculty'}
+              <small className="role-hint">
+                (Automatically determined by email domain: @student.tce.edu for students, @tce.edu for faculty)
+              </small>
+            </div>
           </div>
 
-          {formData.role === 'student' && (
-            <>
-              <div className="form-group">
-                <label htmlFor="year">Year</label>
-                <select
-                  id="year"
-                  name="year"
-                  value={formData.year}
-                  onChange={handleChange}
-                >
-                  <option value="">Select Year</option>
-                  <option value="1">1st Year</option>
-                  <option value="2">2nd Year</option>
-                  <option value="3">3rd Year</option>
-                  <option value="4">4th Year</option>
-                </select>
-                {errors.year && <div className="error-message">{errors.year}</div>}
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="section">Section</label>
-                <input
-                  type="text"
-                  id="section"
-                  name="section"
-                  value={formData.section}
-                  onChange={handleChange}
-                  placeholder="e.g., A, B, C"
-                  maxLength="1"
-                />
-                {errors.section && <div className="error-message">{errors.section}</div>}
-              </div>
-            </>
-          )}
 
           <div className="form-group">
             <label htmlFor="password">Password</label>
@@ -210,6 +167,11 @@ const SignupPage = () => {
 
           <div className="auth-link">
             Already have an account? <Link to="/login">Login here</Link>
+          </div>
+          <div className="admin-link" style={{ marginTop: '15px', textAlign: 'center' }}>
+            <Link to="/admin-login" style={{ color: '#666', textDecoration: 'none' }}>
+              Admin Login
+            </Link>
           </div>
         </form>
       </div>

@@ -7,7 +7,6 @@ const LoginPage = () => {
   const location = useLocation();
   const { login } = useAuth();
   const [formData, setFormData] = useState({
-    role: 'student',
     email: '',
     password: '',
   });
@@ -30,8 +29,8 @@ const LoginPage = () => {
 
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required';
-    } else if (!formData.email.toLowerCase().endsWith('tce.edu')) {
-      newErrors.email = 'Email must end with tce.edu';
+    } else if (!formData.email.toLowerCase().endsWith('@tce.edu') && !formData.email.toLowerCase().endsWith('@student.tce.edu')) {
+      newErrors.email = 'Email must end with @tce.edu or @student.tce.edu';
     }
 
     if (!formData.password) {
@@ -53,16 +52,26 @@ const LoginPage = () => {
     }
 
     const users = JSON.parse(localStorage.getItem('tms_users') || '[]');
+    const email = formData.email.toLowerCase();
+    
+    // Determine role based on email domain
+    const role = email.endsWith('@student.tce.edu') ? 'student' : 
+                email.endsWith('@tce.edu') ? 'faculty' : 'student'; // Default to student if domain is not recognized
 
     const user = users.find(
       u =>
-        u.email.toLowerCase() === formData.email.toLowerCase() &&
-        u.role === formData.role &&
+        u.email.toLowerCase() === email &&
         u.password === formData.password
     );
 
     if (!user) {
-      setErrors({ general: 'Invalid credentials. Please check your role, email, and password.' });
+      setErrors({ general: 'Invalid credentials. Please check your email and password.' });
+      return;
+    }
+    
+    // Verify the user's role matches the email domain
+    if (user.role !== role && user.role !== 'admin') {
+      setErrors({ general: 'Invalid role for this email domain.' });
       return;
     }
 
@@ -99,21 +108,7 @@ const LoginPage = () => {
         )}
 
         <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="role">Role</label>
-            <select
-              id="role"
-              name="role"
-              value={formData.role}
-              onChange={handleChange}
-            >
-              <option value="student">Student</option>
-              <option value="faculty">Faculty</option>
-              <option value="admin">Admin</option>
-            </select>
-          </div>
-
-          <div className="form-group">
+<div className="form-group">
             <label htmlFor="email">Email</label>
             <input
               type="email"
@@ -145,6 +140,11 @@ const LoginPage = () => {
 
           <div className="auth-link">
             Don't have an account? <Link to="/signup">Sign up here</Link>
+          </div>
+          <div className="admin-link" style={{ marginTop: '15px', textAlign: 'center' }}>
+            <Link to="/admin-login" style={{ color: '#666', textDecoration: 'none' }}>
+              Admin Login
+            </Link>
           </div>
         </form>
       </div>
