@@ -295,33 +295,122 @@ h1, h2, h3, h4, h5, h6, p, label, a, nav {
   color: #666;
 }
 
+/* Timetable Styles */
 .table-container {
+  width: 100%;
   overflow-x: auto;
+  margin: 20px 0;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: white;
+  padding: 1px;
 }
 
-table {
+table.timetable {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed;
   background: white;
   border-radius: 8px;
-  overflow: hidden;
 }
 
-thead {
-  background: #007bff;
+table.timetable th,
+table.timetable td {
+  border: 1px solid #e0e0e0;
+  padding: 0;
+  vertical-align: top;
+  min-width: 150px;
 }
 
-thead th {
+table.timetable th {
+  background-color: #1976d2;
   color: white;
-  padding: 16px;
-  text-align: left;
-  font-weight: 600;
+  font-weight: 500;
+  text-align: center;
+  padding: 12px 8px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  text-transform: uppercase;
+  font-size: 0.85rem;
 }
 
-tbody td {
+.time-slot {
+  background-color: #f8f9fa;
+  padding: 12px 8px;
+  text-align: center;
+  font-weight: 500;
+  white-space: nowrap;
+  width: 120px;
   color: #333;
-  padding: 14px 16px;
-  border-bottom: 1px solid #eee;
+}
+
+.timetable-cell {
+  min-height: 120px;
+  padding: 8px;
+  position: relative;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.timetable-cell-container {
+  padding: 0 !important;
+  height: 140px;
+  vertical-align: top;
+}
+
+.cell-header {
+  flex: 1;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cell-footer {
+  padding: 6px 4px 0;
+  border-top: 1px dashed #e0e0e0;
+  margin-top: auto;
+  font-size: 0.8rem;
+  color: #555;
+}
+
+.subject-code {
+  font-weight: 600;
+  color: #1976d2;
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+
+.subject-name {
+  font-size: 0.8rem;
+  color: #555;
+  line-height: 1.2;
+  margin: 2px 0;
+}
+
+.faculty-name {
+  font-size: 0.8rem;
+  color: #666;
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.venue {
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.class-time {
+  font-size: 0.75rem;
+  color: #666;
+}
+
+.timetable-cell:hover {
+  background-color: #f5f9ff;
 }
 
 tbody tr:hover {
